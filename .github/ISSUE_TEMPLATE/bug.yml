@@ -1,0 +1,31 @@
+name: 错误报告 / Bug report
+description: 提供可复现的问题 / Report a reproducible problem
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "此处公开可见，请勿上传真实记录、备份、设置、日志或凭据。Public issue. Use synthetic data only."
+  - type: textarea
+    id: field0
+    attributes:
+      label: "环境 / Windows build, PaneTime version, MSI or ZIP, DPI"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "复现步骤 / Steps using synthetic data"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "预期结果 / Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: field3
+    attributes:
+      label: "实际结果与频率 / Actual behavior and frequency"
+    validations:
+      required: true

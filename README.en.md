@@ -2,6 +2,8 @@
 
 # PaneTime for Windows
 
+[路线图 / Roadmap](ROADMAP.md) · [Good first issues](https://github.com/lsaac335/windows-screen-time-open-source/labels/good%20first%20issue) · [Windows CI](https://github.com/lsaac335/windows-screen-time-open-source/actions/workflows/windows.yml)
+
 **A local-first, privacy-respecting, production-grade Windows screen time tracker**
 
 [简体中文](README.md) | [English](README.en.md)

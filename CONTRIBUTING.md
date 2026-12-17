@@ -1,8 +1,10 @@
 # 参与贡献 / Contributing
 
+[路线图 / Roadmap](ROADMAP.md) · [Good first issues](https://github.com/lsaac335/windows-screen-time-open-source/labels/good%20first%20issue) · [Windows CI](https://github.com/lsaac335/windows-screen-time-open-source/actions/workflows/windows.yml)
+
 ## 中文
 
-欢迎为 ScreenTime 报告问题、改进说明、修复错误或开发功能。项目采用 [MIT 许可证](LICENSE)，允许修改和分发，须保留许可证要求的版权及许可声明。
+欢迎为 PaneTime 报告问题、改进说明、修复错误或开发功能。项目采用 [MIT 许可证](LICENSE)，允许修改和分发，须保留许可证要求的版权及许可声明。
 
 1. 在 GitHub 点击 **Fork**，将公开仓库复制到自己的账号。
 2. 克隆自己的 Fork，在其中创建功能分支，例如 `fix/widget-position` 或 `docs/english-guide`。
@@ -16,14 +18,16 @@
 
 ```powershell
 .\build.ps1
-dotnet run --project tests/CoreTests/CoreTests.csproj -c Release
+dotnet run --project tests/CoreTests -c Release
+dotnet run --project tests/CoreTests -c Release --no-build -- --check-cache-budget
+dotnet run --project tests/DesktopTests -c Release -- --restore-self-test
 ```
 
 构建输出为 `首版`。构建环境和功能口径见 [README](README.md)。请保留前台、活跃、可见和亮屏指标的区别；涉及计时或存储修改时，说明对旧记录的影响。请使用合成数据复现问题，提交前移除真实 `data`、设置、日志、账户凭据及构建产物。
 
 ## English
 
-Contributions to ScreenTime are welcome: bug reports, documentation, fixes, and features. The [MIT License](LICENSE) permits modification and redistribution, subject to retaining its required copyright and permission notices.
+Contributions to PaneTime are welcome: bug reports, documentation, fixes, and features. The [MIT License](LICENSE) permits modification and redistribution, subject to retaining its required copyright and permission notices.
 
 1. Click **Fork** on GitHub to create a copy under your account.
 2. Clone your fork and create a branch, such as `fix/widget-position` or `docs/english-guide`.

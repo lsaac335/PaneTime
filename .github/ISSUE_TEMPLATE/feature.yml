@@ -1,0 +1,31 @@
+name: 功能建议 / Feature request
+description: 描述需求和验收条件 / Describe a use case and acceptance criteria
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "此处公开可见，请勿上传真实记录、备份、设置、日志或凭据。Public issue. Use synthetic data only."
+  - type: textarea
+    id: field0
+    attributes:
+      label: "使用场景和问题 / Use case and problem"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "建议方案 / Proposed behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: field2
+    attributes:
+      label: "验收方式 / How to verify"
+    validations:
+      required: true
+  - type: textarea
+    id: field3
+    attributes:
+      label: "隐私、资源消耗和替代方案 / Privacy, overhead and alternatives"
+    validations:
+      required: false
