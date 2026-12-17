@@ -1,0 +1,55 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="PaneTime" Manufacturer="PaneTime" Version="$(var.Version)" Language="2052" Codepage="936" Scope="perUser" UpgradeCode="70E51E41-37C1-4E83-859D-E15C82C4C137" InstallerVersion="500">
+    <SummaryInformation Description="PaneTime" Codepage="936"/>
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="已安装较新版本的 PaneTime。"/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="PaneTime.ico" SourceFile="ScreenTime\Assets\app.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="PaneTime.ico"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Property Id="ARPHELPLINK" Value="https://github.com/lsaac335/windows-screen-time-open-source/issues"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="PaneTime">
+          <Component Id="App" Guid="BD4A67AC-6EE7-42C8-B510-D74ABF0B556D">
+            <RegistryValue Root="HKCU" Key="Software\PaneTime" Name="InstallLocation" Value="[INSTALLFOLDER]" Type="string" KeyPath="yes"/>
+            <File Source="$(var.Source)\ScreenTime.exe" Id="AppExe"/>
+            <File Source="$(var.Source)\ScreenTime.dll"/>
+            <File Source="$(var.Source)\ScreenTime.deps.json"/>
+            <File Source="$(var.Source)\ScreenTime.runtimeconfig.json"/>
+            <File Source="$(var.Source)\Microsoft.Windows.SDK.NET.dll"/>
+            <File Source="$(var.Source)\WinRT.Runtime.dll"/>
+            <File Source="$(var.Source)\LICENSE"/>
+            <File Source="$(var.Source)\THIRD-PARTY-NOTICES.md"/>
+            <File Source="$(var.Source)\使用说明.md" Id="Guide"/>
+            <File Source="installer\installed.flag" Id="InstalledFlag"/>
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="PaneTime" Target="[#AppExe]" WorkingDirectory="INSTALLFOLDER" Icon="PaneTime.ico"/>
+            <RemoveFolder Id="RemoveProgram" On="uninstall"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder"/>
+    <Feature Id="Main" Title="PaneTime" Level="1"><ComponentRef Id="App"/></Feature>
+    <UI>
+      <TextStyle Id="Normal" FaceName="Microsoft YaHei UI" Size="9"/>
+      <TextStyle Id="Header" FaceName="Segoe UI" Size="20" Bold="yes" Red="52" Green="74" Blue="186"/>
+      <Property Id="DefaultUIFont" Value="Normal"/>
+      <Dialog Id="Welcome" Width="360" Height="190" Title="PaneTime [ProductVersion]">
+        <Control Id="Head" Type="Text" X="20" Y="14" Width="320" Height="34" Transparent="yes" Text="{\Header}PaneTime"/>
+        <Control Id="Info" Type="Text" X="21" Y="55" Width="320" Height="85" Text="为当前用户安装 Windows 屏幕时间记录工具。请先退出正在运行的 PaneTime。安装后从开始菜单启动。需要 .NET Desktop Runtime 8 x64。&#13;&#10;&#13;&#10;使用记录保存在本机。安装不会自动导入便携版数据，请通过完整备份迁移。卸载时保留记录。"/>
+        <Control Id="Line" Type="Line" X="0" Y="145" Width="360" Height="1"/>
+        <Control Id="Install" Type="PushButton" X="190" Y="156" Width="75" Height="21" Default="yes" Text="安装"><Publish Event="EndDialog" Value="Return"/></Control>
+        <Control Id="Cancel" Type="PushButton" X="272" Y="156" Width="67" Height="21" Cancel="yes" Text="取消"><Publish Event="EndDialog" Value="Exit"/></Control>
+      </Dialog>
+      <Dialog Id="Done" Width="310" Height="134" Title="PaneTime">
+        <Control Id="Heading" Type="Text" X="20" Y="15" Width="270" Height="32" Text="{\Header}PaneTime"/>
+        <Control Id="Message" Type="Text" X="21" Y="56" Width="270" Height="28" Text="安装完成。请从开始菜单打开 PaneTime。"/>
+        <Control Id="Close" Type="PushButton" X="220" Y="95" Width="70" Height="21" Default="yes" Cancel="yes" Text="完成"><Publish Event="EndDialog" Value="Exit"/></Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="Welcome" Before="ExecuteAction" Condition="NOT Installed AND NOT ACTION=&quot;ADMIN&quot;"/>
+        <Show Dialog="Done" OnExit="success" Condition="NOT Installed AND NOT ACTION=&quot;ADMIN&quot;"/>
+      </InstallUISequence>
+    </UI>
+  </Package>
+</Wix>

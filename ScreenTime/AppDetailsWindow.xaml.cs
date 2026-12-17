@@ -137,6 +137,8 @@ public partial class AppDetailsWindow : Window
             if (opt.Item1 == selectedLimitTag) DailyLimitSelector.SelectedItem = item;
         }
 
+        ExcludeCheck.IsChecked = _controller.IsExcluded(_appId);
+        if (LocalizationManager.IsEnglish) ExcludeCheck.Content = "Exclude future activity (keep screen time and past data)";
         HideAppCheck.IsChecked = _controller.IsAppHidden(_appId);
 
         DayChartHeading.Text = selectedDate.ToString("M 月 d 日") + " · " + metricName + "时长 · 按小时查看";
@@ -228,6 +230,17 @@ public partial class AppDetailsWindow : Window
         catch (Exception ex)
         {
             ThemedDialog.ShowWarning(this, LocalizationManager.Pick("操作未完成", "Action Failed"), ex.Message);
+        }
+    }
+
+    private void Exclude_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        try { _controller.SetExcluded(_appId, ExcludeCheck.IsChecked == true); }
+        catch (Exception ex)
+        {
+            ExcludeCheck.IsChecked = _controller.IsExcluded(_appId);
+            ThemedDialog.ShowWarning(this, "PaneTime", ex.Message);
         }
     }
 

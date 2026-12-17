@@ -1,19 +1,19 @@
 <div align="center">
 
-# ScreenTime for Windows
+# PaneTime for Windows
 
 **A local-first, privacy-respecting, production-grade Windows screen time tracker**
 
 [简体中文](README.md) | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/lsaac335/windows-screen-time-open-source?label=Release&color=4F5CE0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.8.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.8.0)
+[![Release](https://img.shields.io/github/v/release/lsaac335/windows-screen-time-open-source?label=Release&color=4F5CE0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
 [![Runtime](https://img.shields.io/badge/.NET-Desktop%20Runtime%208%2B-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-7C8AFF)](#core-features)
 [![Dependencies](https://img.shields.io/badge/Third--Party%20NuGet-0-34D399)](THIRD-PARTY-NOTICES.md)
 [![License](https://img.shields.io/badge/License-MIT-34D399)](LICENSE)
 
-[Download for Windows x64 (v0.8.0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.8.0) · [English User Guide](docs/USER_GUIDE.en.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/lsaac335/windows-screen-time-open-source/issues)
+[Download for Windows x64 (v1.0.0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0) · [English User Guide](docs/USER_GUIDE.en.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/lsaac335/windows-screen-time-open-source/issues)
 
 </div>
 
@@ -21,15 +21,15 @@
 
 ![ScreenTime v0.7.0 dashboard illustration showing screen-on time, 30-day selector, category breakdown bar, and app ranking](docs/images/overview.svg)
 
-*Note: Illustration with sample data. Starting in **v0.7.0**, ScreenTime includes built-in **English / Simplified Chinese** instant language switching in Settings.*
+*Note: Illustration with sample data. Starting in **v0.7.0**, PaneTime includes built-in **English / Simplified Chinese** instant language switching in Settings.*
 
 ---
 
-## Why ScreenTime?
+## Why PaneTime?
 
-| Pillar | What Makes ScreenTime Different |
+| Pillar | What Makes PaneTime Different |
 |---|---|
-| **Zero Surveillance** | 100% local, no accounts, zero network traffic at runtime; **never reads** window titles, URLs, chat content, screenshots, or keystrokes |
+| **Zero Surveillance** | Local records, no account, GitHub version checks only on request; **never reads** window titles, URLs, chat content, screenshots, or keystrokes |
 | **Honest Metrics** | Strictly separates **Screen-on / Foreground / Active / Multi-Window Visible** time on a dedicated STA thread with monotonic clocks |
 | **Polished Native UX** | Obsidian light & dark themes following Windows automatically, themed dialogs & non-blocking toasts, customizable desktop widget, built-in **English & Chinese UI** |
 | **Built to Last** | Silent shutdown/sign-out flush, transient file-lock retries, non-destructive corrupt-file quarantine, one-click `.zip` backup/restore, zero third-party NuGet dependencies |
@@ -120,7 +120,7 @@ Each metric measures a distinct dimension. **Do not add them together:**
 
 ### Download & Run
 
-1. Download `ScreenTime-v0.7.0-Windows-x64.zip` from the [v0.7.0 release page](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.7.0).
+1. Use the [per-user MSI](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.msi) and open PaneTime from Start. Uninstalling keeps your records. To upgrade a portable copy, exit and extract the [portable ZIP](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.zip) into the original folder, keeping data intact. Export a full backup before switching to MSI and restore it in the installed app. The next steps apply to the ZIP.
 2. Extract all files into a local folder, **keeping all DLLs and JSON runtime files alongside `ScreenTime.exe`**.
 3. Launch `ScreenTime.exe`. Open **Settings → Language** at any time to switch between **English** and **简体中文**.
 
@@ -189,6 +189,7 @@ dotnet run --project tests/DesktopTests/DesktopTests.csproj -c Release -- --them
 
 ### Recent Releases
 
+- **v1.0.0** introduces PaneTime, a per-user Windows installer, timed pauses (15 or 60 minutes), optional daily backups (off by default, three retained) and manual GitHub version checks.
 - **v0.8.0**: Dark R1 (Obsidian Graphite) & Light L1 (Porcelain Studio) UI architecture redesign preserving signature indigo-to-cyan data bars; full-height docked navigation rail, asymmetric 3-tile KPI bento row, redesigned floating desktop widget with crisp high-contrast Active Time plate, mini `ActivityRing`, and inline screen/foreground strip, demand-driven Liquid Glass pointer illumination (`PointerGlow`, 0% idle CPU), and refined 3-tile KPI blocks in App Details.
 - **v0.7.0**: 30-day monthly view & weekday/weekend averages, smart app categories & breakdown bar, hidden-app list, gentle break reminders & per-app daily soft limits, desktop widget compact mode / opacity / quick metric switch, rounded themed dialogs & non-blocking toasts, one-click `.zip` backup/restore & custom retention, built-in English / Chinese live switching, keyboard shortcuts & per-monitor high-DPI window restoration.
 - **v0.6.0**: Silent Windows shutdown/sign-out flush, global crash handlers & rotating local diagnostics bundle, retryable atomic writes & non-destructive corrupt-file quarantine, portable/Program Files storage resolution, elevated process snapshot & UWP icon/name resolution, throttled background status I/O, and clean separation of tests from production binaries.
@@ -204,7 +205,7 @@ dotnet run --project tests/DesktopTests/DesktopTests.csproj -c Release -- --them
 - No forced app blocking or screen locking (reminders are strictly gentle and opt-in).
 - No browser domain or tab-level tracking (window titles and URLs are never read).
 - No accounts or cloud sync (use local `.zip` backups to migrate across machines).
-- No signed MSI/MSIX installer yet (portable x64 ZIP distribution).
+- Both the MSI and the portable ZIP contain unsigned builds.
 
 ---
 

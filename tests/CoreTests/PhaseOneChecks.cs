@@ -123,10 +123,11 @@ internal static class PhaseOneChecks
             using (var archive = ZipFile.OpenRead(zipPath))
             {
                 var names = archive.Entries.Select(e => e.FullName).ToArray();
-                Check(names.Contains("runtime-status.json") && names.Contains("settings.json") && names.Contains("README-diagnostics.txt"),
-                    "Diagnostics bundle contains status, settings, and readme");
-                Check(names.Any(n => n.StartsWith("logs/screentime-", StringComparison.Ordinal)),
-                    "Diagnostics bundle includes rotated log files");
+                Check(names.SequenceEqual(new[] { "README-diagnostics.txt" }), "Only aggregate diagnostics");
+                using var read = new StreamReader(archive.Entries.Single().Open());
+                var text = read.ReadToEnd();
+                Check(!text.Contains("inner-check") && !text.Contains("DarkMode") && text.Contains("warnings="),
+                    "No exception or settings payload");
                 Check(!names.Any(n => n.EndsWith(todayKey + ".json", StringComparison.Ordinal)),
                     "Diagnostics bundle strictly excludes daily usage history");
             }

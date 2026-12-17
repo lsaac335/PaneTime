@@ -25,7 +25,7 @@ public static class DataDirectoryResolver
         bool inProgramFiles = IsUnderProgramFiles(appDir);
 
         // Preserve existing portable deployments seamlessly; also allow new portable folders when writable and not in Program Files.
-        if (portableFlag || (hasExistingPortableData && CanWriteDirectory(portableData)) || (!inProgramFiles && CanWriteDirectory(appDir)))
+        if (portableFlag || (hasExistingPortableData && CanWriteDirectory(portableData)) || (!inProgramFiles && !File.Exists(Path.Combine(appDir, "installed.flag")) && CanWriteDirectory(appDir)))
             return new Resolution(portableData, StorageMode.Portable);
 
         string localRoot = string.IsNullOrWhiteSpace(localAppData)

@@ -1,19 +1,19 @@
 <div align="center">
 
-# 屏幕时间 · ScreenTime
+# PaneTime
 
 **本地优先、零隐私侵入、商用级稳定的 Windows 屏幕使用时间统计工具**
 
 [简体中文](README.md) | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/lsaac335/windows-screen-time-open-source?label=Release&color=4F5CE0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.8.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.8.0)
+[![Release](https://img.shields.io/github/v/release/lsaac335/windows-screen-time-open-source?label=Release&color=4F5CE0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
 [![Runtime](https://img.shields.io/badge/.NET-Desktop%20Runtime%208%2B-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![UI](https://img.shields.io/badge/UI-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20English-7C8AFF)](#核心功能)
 [![Dependencies](https://img.shields.io/badge/Third--Party%20NuGet-0-34D399)](THIRD-PARTY-NOTICES.md)
 [![License](https://img.shields.io/badge/License-MIT-34D399)](LICENSE)
 
-[下载 Windows x64 便携版 (v0.8.0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.8.0) · [详细使用说明](使用说明.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/lsaac335/windows-screen-time-open-source/issues)
+[下载 Windows x64 安装版和便携版 (v1.0.0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0) · [详细使用说明](使用说明.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/lsaac335/windows-screen-time-open-source/issues)
 
 </div>
 
@@ -25,9 +25,9 @@
 
 ---
 
-## 为什么选择 ScreenTime？
+## 为什么选择 PaneTime？
 
-| 维度 | ScreenTime 的设计原则 |
+| 维度 | PaneTime 的设计原则 |
 |---|---|
 | **隐私底线** | 100% 本地运行、无需账号、零联网遥测；**绝不读取**窗口标题、网页 URL、聊天内容、截图或键盘内容 |
 | **统计严谨** | 明确拆分 **亮屏 / 前台 / 活跃 / 多窗口可见** 四大口径，独立 STA 线程 + WinEvent 原始时间戳 + 单调时钟防跳变 |
@@ -125,7 +125,7 @@
 
 ### 下载与首次运行
 
-1. 前往 [v0.7.0 发布页](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v0.7.0) 下载 `ScreenTime-v0.7.0-Windows-x64.zip`。
+1. 首次使用可下载 [MSI 安装包](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.msi)，安装后从开始菜单打开 PaneTime。卸载保留本地记录。已有便携版请退出后用 [ZIP 便携包](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.zip) 覆盖原目录，保留 data。切换到 MSI 前先导出完整备份，再在安装版恢复。以下步骤适用于便携版。
 2. 将压缩包完整解压至任意本地目录，**请保留同目录下的所有 DLL 与 JSON 运行配置文件**，不要只单独复制 `ScreenTime.exe`。
 3. 双击运行 `ScreenTime.exe`。程序默认自动开始记录并显示桌面小组件；双击小组件或点击右上角按钮即可打开完整面板。
 
@@ -143,7 +143,7 @@
 
 ### 隐私承诺
 
-- **完全本地**：所有记录与配置均保存在本地 `data/` 目录中，无需注册登录，成品运行全程零网络请求。
+- **完全本地**：所有记录与配置均保存在本地 `data/` 目录中，无需注册登录，仅手动检查更新时请求 GitHub 版本信息，不上传记录或设置。
 - **最小采集原则**：仅记录应用进程标识、显示名称、小尺寸缓存图标、时间片段与系统显示/会话状态；**绝不读取**窗口标题、网页 URL、聊天记录、屏幕画面或按键内容。
 
 ### 存储策略与一键备份恢复
@@ -243,6 +243,7 @@ dotnet run --project tests/DesktopTests/DesktopTests.csproj -c Release -- --them
 
 ### 近期版本亮点
 
+- **v1.0.0**：软件更名为 PaneTime。新增当前用户 MSI 安装、15 或 60 分钟定时暂停、可选每日备份（默认关闭，最多三份）和手动检查更新。
 - **v0.8.0**：深浅双主题精密架构重构（深色曜石炭黑 R1 + 浅色瓷白精密 L1，完整保留蓝青数据色条）、全高一体化贴边导航栏与顶部三联不对称独立 KPI 数据方块、桌面小组件升级为清晰轮廓的精密铭牌板块（含左侧渐变色标、迷你活跃环与亮屏/前台副行）、液态玻璃惯性追光（`PointerGlow`，停稳零占用）以及应用详情页三联数据块视觉升级。
 - **v0.7.0**：近 30 天月度视图与工作日/周末日均趋势、智能应用分类占比条与自定义覆盖、榜单隐藏名单、护眼久坐提醒与单应用每日软限额、桌面小组件紧凑模式/透明度/指标快切、全套圆角主题弹窗与非阻塞 Toast、一键 `.zip` 完整备份恢复与自定义保留天数、内置简体中文/English 实时切换、全局快捷键与多屏高 DPI 窗口还原。
 - **v0.6.0**：关机/注销静默抢救末段数据、全线程崩溃捕获与本地环形诊断日志包、原子写重试与损坏文件无损隔离、便携/安装双目录解析、管理员提权进程快照识别、UWP 本地化名称与后台异步高清图标加载、后台写盘节流、生产包剥离测试代码。
@@ -260,7 +261,7 @@ dotnet run --project tests/DesktopTests/DesktopTests.csproj -c Release -- --them
 - 强制锁屏或强行终止应用（提醒均为温和软提醒）
 - 浏览器具体网站域名 / 标签页级内容统计（不读取窗口标题与 URL）
 - 账号体系与云端跨设备同步（可用本地 `.zip` 备份自主迁移）
-- 安装向导（MSI/MSIX）与商业代码签名证书
+- 商业代码签名证书（当前 MSI 和便携版均未签名）
 
 ---
 

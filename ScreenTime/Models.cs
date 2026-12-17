@@ -37,6 +37,23 @@ public class AppUsage
 
 public class DaySummary
 {
+    // Compare complete hours only. A missing hour must not look like a day of lower use.
+    public bool TryCompareHours(DaySummary previous, int endHour, out double active, out double baseline)
+    {
+        active = baseline = 0;
+        if (!HasHourlyDetails || !previous.HasHourlyDetails || endHour < 1 || endHour > 23 ||
+            HasLegacyActivity != previous.HasLegacyActivity) return false;
+        for (int i = 0; i < endHour; i++)
+        {
+            double a = ObservedHourly[i], b = previous.ObservedHourly[i];
+            if (UnknownHourly[i] > 5 || previous.UnknownHourly[i] > 5 ||
+                Math.Abs(a - b) > 300 || a > 3601 || b > 3601) return false;
+            active += ForegroundHourly[i];
+            baseline += previous.ForegroundHourly[i];
+        }
+        return baseline >= 60;
+    }
+
     public string Date { get; set; } = "";
     public double ScreenSeconds { get; set; }
     public double ForegroundSeconds { get; set; }

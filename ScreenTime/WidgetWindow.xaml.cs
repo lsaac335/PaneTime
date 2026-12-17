@@ -203,6 +203,12 @@ public partial class WidgetWindow : Window
             WidgetPctBadge.ToolTip = heroTip;
             AutomationProperties.SetName(WidgetPctBadge, "活跃时长占亮屏时长 " + WidgetPctText.Text);
             WidgetRawForeground.Text = day.HasData ? (day.HasLegacyActivity ? "≥ " : "") + ShortDuration(day.RawForegroundSeconds) : "—";
+            if (_controller.DailyGoalMinutes > 0 && metric == "active")
+            {
+                double remaining = _controller.DailyGoalMinutes * 60d - day.ForegroundSeconds;
+                WidgetFgCaption.Text = en ? (remaining >= 0 ? "Left " : "Over ") : (remaining >= 0 ? "剩余 " : "超出 ");
+                WidgetRawForeground.Text = ShortDuration(Math.Abs(remaining));
+            }
             WidgetChart.MetricLabel = metricLabel;
             WidgetChart.MetricIsLowerBound = isForegroundMetric && day.HasLegacyActivity;
             double[] series = isVisibleMetric ? day.VisibleHourly : isForegroundMetric ? day.RawForegroundHourly : day.ForegroundHourly;
@@ -217,8 +223,9 @@ public partial class WidgetWindow : Window
                 .OrderByDescending(AppMetricValue).Take(2).ToList(), day.HasLegacyActivity, metric);
             bool paused = _controller.IsPaused;
             bool warning = _controller.HasError;
-            WidgetStatus.Text = !_controller.IsRecordingEnabled ? (en ? "Idle" : "等待开始") : warning ? (en ? "Error" : "采集异常") : paused ? (en ? "Paused" : "已暂停") : _controller.StatusText;
-            WidgetStatus.ToolTip = _controller.StatusText + "\n" + _controller.CurrentAppName + " · " + _controller.DisplayStateText;
+            WidgetStatus.Text = !_controller.IsRecordingEnabled ? (en ? "Idle" : "等待开始") : warning ? (en ? "Error" : "采集异常") : paused ? (en ? "Paused" : "已暂停") : LocalizationManager.Status(_controller.StatusText);
+            if (_controller.ResumeAt is DateTimeOffset until) WidgetStatus.Text = en ? $"Resume at {until:HH:mm}" : $"{until:HH:mm} 自动继续";
+            WidgetStatus.ToolTip = LocalizationManager.Status(_controller.StatusText) + "\n" + _controller.CurrentAppName + " · " + _controller.DisplayStateText;
             var statusBrush = ThemeManager.GetBrush(warning ? "StatusWarning" : paused ? "Secondary" : "StatusGood");
             WidgetStatusDot.Fill = statusBrush;
             WidgetStatusHalo.Fill = statusBrush;
@@ -334,6 +341,7 @@ public partial class WidgetWindow : Window
 
     private static string ShortDuration(double seconds)
     {
+        if (LocalizationManager.IsEnglish) return MainWindow.FormatDuration(seconds);
         var duration = TimeSpan.FromSeconds(Math.Max(0, seconds));
         if (duration.TotalHours >= 1)
             return duration.Minutes == 0 ? (int)duration.TotalHours + "时" : (int)duration.TotalHours + "时" + duration.Minutes.ToString("00") + "分";

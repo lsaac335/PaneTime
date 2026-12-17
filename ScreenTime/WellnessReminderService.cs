@@ -53,7 +53,7 @@ public sealed class WellnessReminderService
                 _cooldownRemainingSeconds <= 0)
             {
                 int mins = (int)Math.Round(_continuousActiveSeconds / 60d);
-                string title = english ? "ScreenTime · Break Reminder" : "屏幕时间 · 护眼休息提醒";
+                string title = english ? "PaneTime · Break Reminder" : "PaneTime · 护眼休息提醒";
                 string msg = english
                     ? $"You have been continuously active for {mins} minutes. Consider resting your eyes and stretching."
                     : $"你已连续活跃 {mins} 分钟，建议起身活动一下、远眺放松双眼。";
@@ -80,7 +80,7 @@ public sealed class WellnessReminderService
                 if (app.Seconds >= limitMinutes * 60d && _notifiedApps.Add(app.AppId))
                 {
                     string name = string.IsNullOrWhiteSpace(app.Name) ? app.AppId : app.Name;
-                    string title = english ? "ScreenTime · Daily Limit Reached" : "屏幕时间 · 应用每日提醒";
+                    string title = english ? "PaneTime · Daily Limit Reached" : "PaneTime · 应用每日提醒";
                     string msg = english
                         ? $"{name} has reached your daily soft reminder ({limitMinutes} min)."
                         : $"「{name}」今日活跃时长已达到你设定的 {limitMinutes} 分钟提醒阈值。";

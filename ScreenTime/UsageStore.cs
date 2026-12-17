@@ -50,7 +50,7 @@ public sealed class UsageStore
         public bool IsSorted { get; set; }
     }
 
-    public UsageStore(string dataDirectory, bool quarantineCorruptFiles = false, int detailRetentionDays = 90, int summaryRetentionDays = 365)
+    public UsageStore(string dataDirectory, bool quarantineCorruptFiles = false, int detailRetentionDays = 90, int summaryRetentionDays = 365, bool pruneOnOpen = true)
     {
         _quarantineCorruptFiles = quarantineCorruptFiles;
         _detailRetentionDays = Math.Max(1, detailRetentionDays);
@@ -79,7 +79,7 @@ public sealed class UsageStore
                 continue;
             _knownDays.Add(key);
         }
-        Prune();
+        if (pruneOnOpen) Prune();
         string todayKey = Today().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         if (_knownDays.Contains(todayKey)) LoadDay(todayKey);
         TrimCache(1);
@@ -245,7 +245,7 @@ public sealed class UsageStore
         TrimCache();
     }
 
-    public void ExportCsv(string path, DateTime start, DateTime end)
+    public void ExportCsv(string path, DateTime start, DateTime end, Func<string, bool>? hidden = null)
     {
         if (end.Date < start.Date) throw new ArgumentException("结束日期不能早于开始日期。");
         if ((end.Date - start.Date).TotalDays > 36600) throw new ArgumentException("导出日期范围过大。");
@@ -280,6 +280,7 @@ public sealed class UsageStore
             if (day.VisibilityObservedSeconds > 0) Row("visible_parallel_sum", "应用可见时间之和（允许重叠）", day.VisibleSeconds);
             foreach (var app in day.Apps)
             {
+                if (hidden?.Invoke(app.AppId) == true) continue;
                 Row("app_active", app.Name, app.Seconds);
                 Row("app_foreground", app.Name, app.ForegroundSeconds);
                 Row("app_media_inferred", app.Name, app.MediaSeconds);
@@ -316,6 +317,7 @@ public sealed class UsageStore
 
     public void DeleteAll()
     {
+        DataBackupService.ClearManagedCopies(DataDirectory);
         _visibility.DeleteRange(DateTime.MinValue, DateTime.MaxValue);
         foreach (var key in _knownDays.ToArray())
         {
@@ -662,7 +664,8 @@ public sealed class UsageStore
     {
         try
         {
-            return JsonSerializer.Deserialize<T>(File.ReadAllText(path, Encoding.UTF8), JsonOptions)
+            using var stream = File.OpenRead(path);
+            return JsonSerializer.Deserialize<T>(stream, JsonOptions)
                 ?? throw new InvalidDataException("内容为空。");
         }
         catch (Exception error) when (error is JsonException or IOException or InvalidDataException)

@@ -8,10 +8,10 @@ using System.Windows.Threading;
 
 namespace ScreenTime;
 
-public sealed class AppController : IAppController, IDisposable
+public sealed partial class AppController : IAppController, IDisposable
 {
     private UsageStore _store;
-    private readonly AppSettings _settings;
+    private AppSettings _settings;
     private readonly string _settingsPath;
     private readonly bool _quarantineCorruptFiles;
     private readonly Dispatcher _dispatcher;
@@ -19,7 +19,7 @@ public sealed class AppController : IAppController, IDisposable
     private readonly DispatcherTimer _iconNotifyTimer;
     private readonly SystemThemeMonitor _systemTheme;
     private readonly AppIconResolver _iconResolver;
-    private readonly WellnessReminderService _wellness = new();
+    private WellnessReminderService _wellness = new();
     internal SystemThemeMonitor SystemTheme => _systemTheme;
     private TrackingService? _tracker;
     private bool _attached;
@@ -41,8 +41,8 @@ public sealed class AppController : IAppController, IDisposable
     public bool IsPaused => !_settings.RecordingEnabled || _settings.Paused;
     public bool HasError => _error != null || (_tracker?.StatusText.Contains("异常", StringComparison.Ordinal) ?? false);
     public string StatusText => _error != null ? "采集异常 · " + _error : !_settings.RecordingEnabled ? "尚未开始记录" : _tracker?.StatusText ?? "正在初始化";
-    public string CurrentAppId => _tracker?.CurrentAppId ?? "";
-    public string CurrentAppName => _tracker?.CurrentAppName ?? "等待开始记录";
+    public string CurrentAppId => PrivateApp ? "" : _tracker?.CurrentAppId ?? "";
+    public string CurrentAppName => PrivateApp ? LocalizationManager.Pick("已隐藏应用", "Hidden app") : _tracker?.CurrentAppName ?? "等待开始记录";
     public string DisplayStateText => _tracker?.DisplayStateText ?? "尚未采集";
     public bool AutoStartNeedsRepair => AutoStartManager.GetState() == AutoStartManager.RegistrationState.EnabledOtherPath;
     public string? StartupNotice
@@ -380,6 +380,33 @@ public sealed class AppController : IAppController, IDisposable
         catch { Assign(previous); throw; }
         Updated?.Invoke();
     }
+    public int DailyGoalMinutes
+    {
+        get => _settings.DailyGoalMinutes;
+        set
+        {
+            if (value < 0 || value > 1440 || value % 30 != 0) throw new ArgumentOutOfRangeException(nameof(value));
+            int old = DailyGoalMinutes;
+            if (value != old) SaveWidgetPreference(() => _settings.DailyGoalMinutes = value, () => _settings.DailyGoalMinutes = old);
+        }
+    }
+    public int ExcludedCount => _settings.ExcludedAppIds.Count;
+    public bool IsExcluded(string id) => _settings.ExcludedAppIds.Contains(id);
+    public void SetExcluded(string id, bool exclude)
+    {
+        if (string.IsNullOrWhiteSpace(id) || exclude == IsExcluded(id)) return;
+        FlushRequired();
+        var ids = _settings.ExcludedAppIds;
+        void Change(bool add) { if (add) ids.Add(id); else ids.Remove(id); }
+        SaveWidgetPreference(() => Change(exclude), () => Change(!exclude));
+    }
+    public void ResetExclusions()
+    {
+        FlushRequired();
+        var old = _settings.ExcludedAppIds;
+        SaveWidgetPreference(() => _settings.ExcludedAppIds = new(StringComparer.OrdinalIgnoreCase), () => _settings.ExcludedAppIds = old);
+    }
+    private bool PrivateApp => IsAppHidden(_tracker?.CurrentAppId ?? "") || IsExcluded(_tracker?.CurrentAppId ?? "");
     public bool IsAppHidden(string appId) =>
         !string.IsNullOrWhiteSpace(appId) && _settings.HiddenAppIds.Contains(appId);
     public void SetAppHidden(string appId, bool hidden)
@@ -474,6 +501,7 @@ public sealed class AppController : IAppController, IDisposable
     public AppController(string dataDirectory, bool autoStart = false, bool forceWidget = false, Func<bool>? systemThemeReader = null, bool quarantineCorruptFiles = true)
     {
         Directory.CreateDirectory(dataDirectory);
+        DataBackupService.RecoverInterruptedRestore(dataDirectory);
         AppLogger.Initialize(dataDirectory);
         _quarantineCorruptFiles = quarantineCorruptFiles;
         _dispatcher = Dispatcher.CurrentDispatcher;
@@ -481,6 +509,12 @@ public sealed class AppController : IAppController, IDisposable
         _settings = quarantineCorruptFiles
             ? AppSettings.LoadOrQuarantine(_settingsPath, out _settingsWarning)
             : AppSettings.Load(_settingsPath);
+        if (!File.Exists(_settingsPath) && !File.Exists(Path.Combine(dataDirectory, "store-meta.json")))
+        {
+            _settings.AutoRecord = false;
+            _settings.WidgetEnabled = false;
+            _settings.PendingWelcome = true;
+        }
         LocalizationManager.SetLanguage(_settings.Language);
         _settings.PrepareForLaunch(autoStart, forceWidget);
         _store = new UsageStore(dataDirectory, quarantineCorruptFiles, _settings.DetailRetentionDays, _settings.SummaryRetentionDays);
@@ -514,6 +548,11 @@ public sealed class AppController : IAppController, IDisposable
 
     public void StartRecording()
     {
+        if (_settings.PendingWelcome)
+        {
+            _settings.PendingWelcome = false;
+            _settings.AutoRecord = true;
+        }
         _settings.RecordingEnabled = true;
         _settings.Paused = false;
         try
@@ -527,7 +566,15 @@ public sealed class AppController : IAppController, IDisposable
         Updated?.Invoke();
     }
 
-    public void TogglePause()
+    public void TogglePause() => ChangePause(null);
+
+    public void PauseFor(int minutes)
+    {
+        if (!IsRecordingEnabled || IsPaused || minutes is not (15 or 60)) return;
+        ChangePause(DateTimeOffset.UtcNow.AddMinutes(minutes));
+    }
+
+    private void ChangePause(DateTimeOffset? resumeAt)
     {
         if (!_settings.RecordingEnabled) { StartRecording(); return; }
         var previous = _settings.Paused;
@@ -536,6 +583,7 @@ public sealed class AppController : IAppController, IDisposable
             _tracker?.SetPaused(!previous);
             DrainTracking();
             _settings.Paused = !previous;
+            _settings.ResumeAt = previous ? null : resumeAt;
             _settings.Save(_settingsPath);
             _store.Save();
             _error = null;
@@ -548,6 +596,7 @@ public sealed class AppController : IAppController, IDisposable
     {
         try
         {
+            if (IsPaused && _settings.ResumeAt <= DateTimeOffset.UtcNow && _ticks % 5 == 0) TogglePause();
             DrainTracking();
             _ticks++;
             if (_ticks % 30 == 0)
@@ -555,7 +604,9 @@ public sealed class AppController : IAppController, IDisposable
                 _tracker?.Flush();
                 DrainTracking();
                 _store.Save();
+                LastSave = DateTimeOffset.Now;
                 if (_ticks % 3600 == 0) _store.Prune();
+                ScheduleBackup();
             }
             if (_settings.BreakReminderEnabled || _settings.AppDailyLimitMinutes.Count > 0)
             {
@@ -566,7 +617,7 @@ public sealed class AppController : IAppController, IDisposable
                 foreach (var note in _wellness.Evaluate(1.0, activeNow, Today, _settings.BreakReminderEnabled,
                     _settings.BreakReminderMinutes, _settings.AppDailyLimitMinutes, todaySummary, LocalizationManager.IsEnglish))
                 {
-                    ReminderTriggered?.Invoke(note);
+                    if (note.AppId == null || (!IsAppHidden(note.AppId) && !IsExcluded(note.AppId))) ReminderTriggered?.Invoke(note);
                 }
             }
             string signature = $"{StatusText}|{CurrentAppName}|{DisplayStateText}|{IsPaused}|{HasError}|{DarkMode}";
@@ -688,11 +739,10 @@ public sealed class AppController : IAppController, IDisposable
     public void ExportCsv(string path, DateTime from, DateTime to)
     {
         FlushRequired();
-        _store.ExportCsv(path, from, to);
+        _store.ExportCsv(path, from, to, IsAppHidden);
     }
     public void ExportDiagnostics(string zipPath)
     {
-        try { WriteRuntimeStatus(); } catch (Exception ex) { AppLogger.Warn("Diagnostics", "Status snapshot refresh failed before export.", ex); }
         AppLogger.ExportDiagnosticsZip(DataDirectory, zipPath);
     }
     public DataBackupService.BackupResult CreateBackup(string zipPath)
@@ -703,16 +753,39 @@ public sealed class AppController : IAppController, IDisposable
     }
     public DataBackupService.RestoreResult RestoreBackup(string zipPath)
     {
+        EnsureNoBackup();
         FlushRequired();
-        var result = DataBackupService.RestoreBackupZip(zipPath, DataDirectory);
-        _store = new UsageStore(DataDirectory, _quarantineCorruptFiles, _settings.DetailRetentionDays, _settings.SummaryRetentionDays);
+        UsageStore? next = null;
+        AppSettings? restored = null;
+        var result = DataBackupService.RestoreBackupZip(zipPath, DataDirectory, prefs =>
+        {
+            next = new UsageStore(DataDirectory, _quarantineCorruptFiles, prefs.DetailRetentionDays,
+                prefs.SummaryRetentionDays, pruneOnOpen: false);
+            restored = prefs;
+        });
+        restored!.RecordingEnabled = _settings.RecordingEnabled;
+        restored.Paused = _settings.Paused;
+        _store = next!;
+        _settings = restored;
+        _wellness = new WellnessReminderService();
+        _settingsWarning = null;
+        if (_tracker != null)
+        {
+            _tracker.Dispose();
+            try { DrainTracking(); }
+            finally { _tracker = null; EnsureTracker(); }
+        }
+        LocalizationManager.SetLanguage(restored.Language);
         Updated?.Invoke();
         return result;
     }
-    private void DrainTracking() { _tracker?.DrainSegments(_store.Add); _tracker?.DrainVisible(_store.AddVisible); }
-    private void FlushRequired() { _tracker?.Flush(); DrainTracking(); _store.Save(); }
+    private void AddTracked(UsageSegment item) => _store.Add(_settings.Filter(item));
+    private void AddVisible(VisibleInterval item) => _store.AddVisible(_settings.Filter(item));
+    private void DrainTracking() { _tracker?.DrainSegments(AddTracked); _tracker?.DrainVisible(AddVisible); }
+    private void FlushRequired() { _tracker?.Flush(); DrainTracking(); _store.Save(); LastSave = DateTimeOffset.Now; }
     public void DeleteRange(DateTime start, DateTime end)
     {
+        EnsureNoBackup();
         FlushRequired();
         _store.DeleteRange(start, end);
         ClearIconCache();
@@ -721,8 +794,10 @@ public sealed class AppController : IAppController, IDisposable
     }
     public void DeleteAll()
     {
+        EnsureNoBackup();
         FlushRequired();
         _store.DeleteAll();
+        _lastBackup = null;
         ClearIconCache();
         WriteRuntimeStatus();
         Updated?.Invoke();

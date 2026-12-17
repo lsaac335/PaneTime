@@ -8,6 +8,8 @@ namespace ScreenTime;
 public sealed class AppSettings
 {
     public bool RecordingEnabled { get; set; }
+    public bool AutoBackup { get; set; }
+    public DateTimeOffset? ResumeAt { get; set; }
     public bool Paused { get; set; }
     public bool AutoRecord { get; set; } = true;
     public bool AutoStartWidget { get; set; } = true;
@@ -35,6 +37,19 @@ public sealed class AppSettings
     public double? WindowTop { get; set; }
     public Dictionary<string, string> AppCategoryOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public HashSet<string> HiddenAppIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public int DailyGoalMinutes { get; set; }
+    public bool PendingWelcome { get; set; }
+    public HashSet<string> ExcludedAppIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public UsageSegment Filter(UsageSegment segment) =>
+        ExcludedAppIds.Contains(segment.AppId) && segment.Kind is "app" or UsageRules.IdleAppKind
+            ? new UsageSegment { Start = segment.Start, End = segment.End, Seconds = segment.Seconds,
+                ActivityTracked = true, Kind = UsageRules.ScreenOnlyKind }
+            : segment;
+
+    public VisibleInterval Filter(VisibleInterval interval) =>
+        ExcludedAppIds.Count == 0 || !Array.Exists(interval.Apps, a => ExcludedAppIds.Contains(a.Id))
+            ? interval : interval with { Apps = Array.FindAll(interval.Apps, a => !ExcludedAppIds.Contains(a.Id)) };
+
     public bool BreakReminderEnabled { get; set; }
     public int BreakReminderMinutes { get; set; } = 45;
     public Dictionary<string, int> AppDailyLimitMinutes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -80,6 +95,10 @@ public sealed class AppSettings
 
     private void NormalizeOptionalSettings()
     {
+        if (DailyGoalMinutes < 0 || DailyGoalMinutes > 1440 || DailyGoalMinutes % 30 != 0) DailyGoalMinutes = 0;
+        if (ExcludedAppIds == null) ExcludedAppIds = new(StringComparer.OrdinalIgnoreCase);
+        else if (ExcludedAppIds.Comparer != StringComparer.OrdinalIgnoreCase)
+            ExcludedAppIds = new(ExcludedAppIds, StringComparer.OrdinalIgnoreCase);
         if (!double.IsFinite(WidgetOpacity) || WidgetOpacity < 0.5 || WidgetOpacity > 1.0) WidgetOpacity = 1.0;
         if (!IsValidWidgetMetric(WidgetMetric)) WidgetMetric = "active";
         if (!IsValidBreakReminderMinutes(BreakReminderMinutes)) BreakReminderMinutes = 45;
@@ -110,7 +129,8 @@ public sealed class AppSettings
     public void PrepareForLaunch(bool autoStart = false, bool forceWidget = false)
     {
         RecordingEnabled = AutoRecord;
-        Paused = !AutoRecord;
+        if (!AutoRecord || ResumeAt <= DateTimeOffset.UtcNow) ResumeAt = null;
+        Paused = !AutoRecord || ResumeAt.HasValue;
         if (autoStart) WidgetEnabled = AutoStartWidget;
         if (forceWidget) WidgetEnabled = true;
     }

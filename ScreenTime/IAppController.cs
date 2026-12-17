@@ -53,6 +53,11 @@ public interface IAppController
     string GetAppCategory(string appId, string? appName);
     string? GetAppCategoryOverride(string appId);
     void SetAppCategoryOverride(string appId, string? categoryId);
+    int DailyGoalMinutes { get; set; }
+    int ExcludedCount { get; }
+    bool IsExcluded(string id);
+    void SetExcluded(string id, bool exclude);
+    void ResetExclusions();
     bool IsAppHidden(string appId);
     void SetAppHidden(string appId, bool hidden);
     int HiddenAppCount { get; }
@@ -63,6 +68,10 @@ public interface IAppController
     event Action? Updated;
     event Action? IconsUpdated;
     event Action<WellnessReminderService.ReminderNotification>? ReminderTriggered;
+    bool AutoBackup { get; set; }
+    string BackupStatus { get; }
+    DateTimeOffset? LastSave { get; }
+    DateTimeOffset? ResumeAt { get; }
     void StartRecording();
     void TogglePause();
     void Refresh();

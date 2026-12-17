@@ -92,30 +92,24 @@ public static class AppLogger
 
         using (var archive = ZipFile.Open(tempZip, ZipArchiveMode.Create))
         {
-            string statusPath = Path.Combine(dataDirectory, "runtime-status.json");
-            if (File.Exists(statusPath))
-                archive.CreateEntryFromFile(statusPath, "runtime-status.json", CompressionLevel.Optimal);
-
-            string settingsPath = Path.Combine(dataDirectory, "settings.json");
-            if (File.Exists(settingsPath))
-                archive.CreateEntryFromFile(settingsPath, "settings.json", CompressionLevel.Optimal);
-
-            string logsDir = Path.Combine(dataDirectory, "logs");
-            if (Directory.Exists(logsDir))
-            {
-                foreach (string logFile in Directory.EnumerateFiles(logsDir, "screentime-*.log").OrderByDescending(f => f).Take(14))
-                    archive.CreateEntryFromFile(logFile, "logs/" + Path.GetFileName(logFile), CompressionLevel.Optimal);
-            }
-
+            // Never copy raw preferences, status or exception text into a shareable file.
+            int errors = 0, warnings = 0;
+            string logs = Path.Combine(dataDirectory, "logs");
+            if (Directory.Exists(logs))
+                foreach (var path in Directory.EnumerateFiles(logs, "screentime-*.log").Take(16))
+                    foreach (string line in File.ReadLines(path))
+                    {
+                        if (line.Contains("[ERROR]")) errors++;
+                        else if (line.Contains("[WARN]")) warnings++;
+                    }
             var readme = archive.CreateEntry("README-diagnostics.txt", CompressionLevel.Optimal);
             using var writer = new StreamWriter(readme.Open(), new UTF8Encoding(false));
-            writer.WriteLine("ScreenTime Local Diagnostics Bundle");
+            writer.WriteLine("PaneTime Local Diagnostics Bundle");
             writer.WriteLine($"ExportedAt: {DateTimeOffset.Now:O}");
             writer.WriteLine($"Version: {AppSettings.CurrentVersion}");
             writer.WriteLine($"OS: {Environment.OSVersion}");
             writer.WriteLine($"Runtime: {Environment.Version}");
-            writer.WriteLine("Note: This bundle contains runtime status, preferences, and error logs only.");
-            writer.WriteLine("No daily usage history, window titles, URLs, or screenshots are included.");
+            writer.WriteLine($"Local log counts: errors={errors}, warnings={warnings}");
         }
 
         if (File.Exists(destinationZipPath)) File.Replace(tempZip, destinationZipPath, null, ignoreMetadataErrors: true);

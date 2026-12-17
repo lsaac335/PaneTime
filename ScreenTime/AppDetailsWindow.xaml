@@ -185,6 +185,7 @@
                             <CheckBox Grid.Column="1" x:Name="HideAppCheck" VerticalAlignment="Center"
                                       Checked="HideApp_Changed" Unchecked="HideApp_Changed"/>
                         </Grid>
+                        <CheckBox x:Name="ExcludeCheck" Margin="0,12,0,0" Content="从现在起不记录此应用（仍计亮屏，保留历史）" Checked="Exclude_Changed" Unchecked="Exclude_Changed"/>
                     </StackPanel>
                 </Border>
 

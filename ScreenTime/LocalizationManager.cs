@@ -15,7 +15,7 @@ public static class LocalizationManager
 
     private static readonly Dictionary<string, (string Zh, string En)> Strings = new(StringComparer.Ordinal)
     {
-        ["App_Name"] = ("屏幕时间", "ScreenTime"),
+        ["App_Name"] = ("PaneTime", "PaneTime"),
         ["Nav_Overview"] = ("概览", "Overview"),
         ["Nav_Apps"] = ("应用统计", "Apps"),
         ["Nav_Settings"] = ("设置", "Settings"),
@@ -40,7 +40,7 @@ public static class LocalizationManager
         ["Btn_Start"] = ("开始", "Start"),
         ["Btn_CollapseWidget"] = ("收起为小组件", "Compact Widget"),
         ["Btn_ExportCsv"] = ("导出选定范围 CSV", "Export CSV"),
-        ["Btn_ExportDiag"] = ("导出诊断日志包", "Export Diagnostics"),
+        ["Btn_ExportDiag"] = ("导出诊断摘要", "Export Diagnostics"),
         ["Btn_Backup"] = ("完整备份 (.zip)", "Backup (.zip)"),
         ["Btn_Restore"] = ("从备份恢复", "Restore Backup"),
         ["Btn_OpenData"] = ("打开数据文件夹 ↗", "Open Data Folder ↗"),
@@ -51,7 +51,7 @@ public static class LocalizationManager
         ["Dialog_Confirm"] = ("确定", "Confirm"),
         ["Dialog_Cancel"] = ("取消", "Cancel"),
         ["Dialog_DeleteConfirm"] = ("确认删除", "Delete"),
-        ["Tray_Open"] = ("打开屏幕时间", "Open ScreenTime"),
+        ["Tray_Open"] = ("打开 PaneTime", "Open PaneTime"),
         ["Tray_Widget"] = ("显示小组件", "Show Widget"),
         ["Tray_Background"] = ("隐藏窗口，后台记录", "Run in Background"),
         ["Tray_OpenData"] = ("打开数据文件夹", "Open Data Folder"),
@@ -64,13 +64,13 @@ public static class LocalizationManager
         ["Settings_Wellness"] = ("健康提醒与过滤", "Wellness & Filtering"),
         ["Settings_Data"] = ("本地数据与备份", "Local Data & Backup"),
         ["Settings_Language"] = ("界面语言", "Language"),
-        ["Settings_PointerGlow"] = ("液态玻璃追光（惯性滑行与折射流光）", "Liquid Glass Pointer Glow (Inertia & Refractive Rim)"),
-        ["Settings_PointerGlowHint"] = ("鼠标划过卡片时呈现双层液态折射与棱镜边缘高光，停稳自动休眠零占用。", "Fluid inertia spotlight with dual-layer refraction and prismatic bevel glow; 0% CPU when settled."),
+        ["Settings_PointerGlow"] = ("卡片追光效果", "Card highlights"),
+        ["Settings_PointerGlowHint"] = ("鼠标移动时显示柔和高光，停稳后停止动画。", "A soft highlight follows the pointer and rests when it stops."),
         ["Search_Placeholder"] = ("搜索应用...", "Search apps..."),
         ["Category_All"] = ("全部分类", "All Categories"),
         ["Toast_Refreshed"] = ("已刷新最新统计数据", "Usage data refreshed"),
         ["Toast_CsvExported"] = ("CSV 表格已导出（不含窗口标题或网页内容）", "CSV exported (summary only, no titles)"),
-        ["Toast_DiagExported"] = ("诊断日志包已导出（不含使用历史）", "Diagnostics exported (no usage history)"),
+        ["Toast_DiagExported"] = ("诊断摘要已导出（不含使用历史）", "Diagnostics exported (no usage history)"),
         ["Toast_BackupDone"] = ("完整本地数据备份已生成", "Full local backup created"),
         ["Toast_Restored"] = ("备份已恢复，原数据已自动快照留存", "Backup restored (previous data snapshotted)"),
         ["Toast_AppHidden"] = ("已从统计榜单隐藏该应用（原始记录保留）", "App hidden from rankings (raw data kept)"),
@@ -91,6 +91,29 @@ public static class LocalizationManager
             return IsEnglish ? pair.En : pair.Zh;
         return key;
     }
+
+    public static string Status(string value) => !IsEnglish ? value : value switch
+    {
+        "正在记录" => "Recording",
+        "已暂停" => "Paused",
+        "正在初始化" => "Starting",
+        "等待开始记录" or "尚未开始记录" or "尚未开始" => "Not started",
+        "等待状态" or "等待会话状态" or "等待显示状态" => "Waiting",
+        "电脑休眠中" => "Sleeping",
+        "远程会话暂不支持" => "Remote session unsupported",
+        "当前本地会话未活动" => "Inactive session",
+        "显示状态监听异常" => "Display monitor error",
+        "屏幕已关闭" => "Screen off",
+        "记录中 · 已锁屏" => "Locked",
+        "空闲检测异常 · 按前台计时" => "Idle detection unavailable",
+        "切换监听异常 · 定时校验中" => "Periodic checks",
+        "计时校正中 · 部分区间未记录" => "Timing gap",
+        "空闲中 · 活跃计时已暂停" => "Idle",
+        "记录中 · 媒体推测" => "Media playback",
+        "记录中 · 手柄输入" => "Gamepad",
+        "采集异常" => "Tracking error",
+        _ => value
+    };
 
     public static string Pick(string zh, string en) => IsEnglish ? en : zh;
 }

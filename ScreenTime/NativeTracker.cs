@@ -729,7 +729,7 @@ public sealed class NativeTracker : IDisposable
     }
 
     private static readonly AppIdentity UnknownApp = new("unknown-app", "未识别应用");
-    private static readonly AppIdentity SelfApp = new(UsageRules.SelfAppId, "屏幕时间");
+    private static readonly AppIdentity SelfApp = new(UsageRules.SelfAppId, "PaneTime");
 
     private static string FriendlyName(string processName) => processName.ToLowerInvariant() switch
     {

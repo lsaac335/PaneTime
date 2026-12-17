@@ -19,6 +19,7 @@ public partial class App : Application
     private MainWindow? _window;
     private WidgetWindow? _widget;
     private TrayMenu.CommandItem? _openItem;
+    private TrayMenu.CommandItem? _shortPause, _longPause;
     private TrayMenu.CommandItem? _pauseItem;
     private TrayMenu.CommandItem? _widgetItem;
     private TrayMenu.CommandItem? _backgroundItem;
@@ -69,7 +70,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             AppLogger.Error("App", "Fatal error during application startup.", ex);
-            MessageBox.Show("屏幕时间未能启动：\n" + ex.Message + "\n\n请保留 data 目录中的文件，再检查存储位置和权限。", "启动失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show("PaneTime 未能启动：\n" + ex.Message + "\n\n请保留 data 目录中的文件，再检查存储位置和权限。", "启动失败", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
     }
@@ -137,6 +138,8 @@ public partial class App : Application
         });
         _backgroundItem = menu.AddCommand(LocalizationManager.Get("Tray_Background"), "\uE921", (_, _) => RunInBackground());
         _pauseItem = menu.AddCommand(LocalizationManager.Get("Tray_Start"), "\uE768", (_, _) => _controller.TogglePause());
+        _shortPause = menu.AddCommand("", "\uE823", (_, _) => _controller.PauseFor(15));
+        _longPause = menu.AddCommand("", "\uE823", (_, _) => _controller.PauseFor(60));
         menu.Items.Add(new Forms.ToolStripSeparator());
         _dataItem = menu.AddCommand(LocalizationManager.Get("Tray_OpenData"), "\uE8B7", (_, _) => _controller.OpenDataDirectory());
         _exitItem = menu.AddCommand(LocalizationManager.Get("Tray_Exit"), "\uE8BB", (_, _) => _controller.Exit());
@@ -165,7 +168,7 @@ public partial class App : Application
     private void UpdateTray()
     {
         if (_controller == null || _tray == null || _pauseItem == null) return;
-        var text = LocalizationManager.Get("App_Name") + " · " + _controller.StatusText;
+        var text = LocalizationManager.Get("App_Name") + " · " + LocalizationManager.Status(_controller.StatusText);
         _tray.Text = text.Length > 63 ? text.Substring(0, 63) : text;
         var recording = _controller.IsRecordingEnabled && !_controller.IsPaused;
         if (_openItem != null) _openItem.Text = LocalizationManager.Get("Tray_Open");
@@ -174,6 +177,14 @@ public partial class App : Application
         if (_dataItem != null) _dataItem.Text = LocalizationManager.Get("Tray_OpenData");
         if (_exitItem != null) _exitItem.Text = LocalizationManager.Get("Tray_Exit");
         _pauseItem.Text = recording ? LocalizationManager.Get("Tray_Pause") : _controller.IsRecordingEnabled ? LocalizationManager.Get("Tray_Resume") : LocalizationManager.Get("Tray_Start");
+        if (_controller.ResumeAt is DateTimeOffset until)
+            _pauseItem.Text = LocalizationManager.Pick($"立即继续（{until:HH:mm} 自动）", $"Resume now (auto {until:HH:mm})");
+        if (_shortPause != null && _longPause != null)
+        {
+            _shortPause.Visible = _longPause.Visible = recording;
+            _shortPause.Text = LocalizationManager.Pick("暂停 15 分钟", "Pause for 15 minutes");
+            _longPause.Text = LocalizationManager.Pick("暂停 1 小时", "Pause for an hour");
+        }
         _pauseItem.Glyph = recording ? "\uE769" : "\uE768";
     }
     private void UpdateWidgetMode()

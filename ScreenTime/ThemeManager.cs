@@ -49,7 +49,7 @@ public static class ThemeManager
         Solid("Ink", "#F5F7FA", "#111318");
         Solid("HeroNumber", "#FAFAFC", "#111318");
         Solid("Muted", "#949BA8", "#5E6676");
-        Solid("Secondary", "#676E7D", "#8B93A3");
+        Solid("Secondary", "#949CAD", "#606A7D");
         Solid("Line", "#18FFFFFF", "#E5E9F1");
 
         // === Preserved Signature Data Bar & Accent Palette ===
