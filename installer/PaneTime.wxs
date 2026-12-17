@@ -6,7 +6,7 @@
     <Icon Id="PaneTime.ico" SourceFile="ScreenTime\Assets\app.ico"/>
     <Property Id="ARPPRODUCTICON" Value="PaneTime.ico"/>
     <Property Id="ARPNOMODIFY" Value="1"/>
-    <Property Id="ARPHELPLINK" Value="https://github.com/lsaac335/windows-screen-time-open-source/issues"/>
+    <Property Id="ARPHELPLINK" Value="https://github.com/lsaac335/PaneTime/issues"/>
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="UserPrograms" Name="Programs">
         <Directory Id="INSTALLFOLDER" Name="PaneTime">

@@ -9,4 +9,4 @@
 | 后续 / Later | 可访问性 / Accessibility | 键盘可完成常用操作，检查双语界面在 125% 和 150% 缩放下的截断。Check keyboard navigation and scaling in both languages. |
 | 后续 / Later | 安装体验 / Installation | 在干净的 Windows 环境验证安装、升级和卸载后记录保留。Verify clean install, upgrades and data retention on uninstall. |
 
-从 [新手任务 / Good first issues](https://github.com/lsaac335/windows-screen-time-open-source/labels/good%20first%20issue) 开始。大改动请先[提交提案 / Propose a change](https://github.com/lsaac335/windows-screen-time-open-source/issues/new/choose)，说明用途、隐私和资源开销。参阅 [Contributing](CONTRIBUTING.md)。
+从 [新手任务 / Good first issues](https://github.com/lsaac335/PaneTime/labels/good%20first%20issue) 开始。大改动请先[提交提案 / Propose a change](https://github.com/lsaac335/PaneTime/issues/new/choose)，说明用途、隐私和资源开销。参阅 [Contributing](CONTRIBUTING.md)。

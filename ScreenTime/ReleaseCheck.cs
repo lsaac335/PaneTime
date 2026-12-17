@@ -7,7 +7,7 @@ namespace ScreenTime;
 
 internal static class ReleaseCheck
 {
-    private const string Repository = "lsaac335/windows-screen-time-open-source";
+    private const string Repository = "lsaac335/PaneTime";
     public const string Releases = "https://github.com/" + Repository + "/releases";
 
     internal static Version Parse(string body)
@@ -26,6 +26,6 @@ internal static class ReleaseCheck
         using var client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
             { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 512 * 1024 };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("PaneTime/" + AppSettings.CurrentVersion);
-        return Parse(await client.GetStringAsync("https://api.github.com/repos/" + Repository + "/releases/latest").ConfigureAwait(false));
+        return Parse(await client.GetStringAsync("https://api.github.com/repositories/1437981013/releases/latest").ConfigureAwait(false));
     }
 }

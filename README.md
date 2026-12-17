@@ -2,20 +2,20 @@
 
 # PaneTime
 
-[路线图 / Roadmap](ROADMAP.md) · [Good first issues](https://github.com/lsaac335/windows-screen-time-open-source/labels/good%20first%20issue) · [Windows CI](https://github.com/lsaac335/windows-screen-time-open-source/actions/workflows/windows.yml)
+[路线图 / Roadmap](ROADMAP.md) · [Good first issues](https://github.com/lsaac335/PaneTime/labels/good%20first%20issue) · [Windows CI](https://github.com/lsaac335/PaneTime/actions/workflows/windows.yml)
 
 **本地优先、零隐私侵入、商用级稳定的 Windows 屏幕使用时间统计工具**
 
 [简体中文](README.md) | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/lsaac335/windows-screen-time-open-source?label=Release&color=4F5CE0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/github/v/release/lsaac335/PaneTime?label=Release&color=4F5CE0)](https://github.com/lsaac335/PaneTime/releases/tag/v1.0.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/PaneTime/releases/tag/v1.0.0)
 [![Runtime](https://img.shields.io/badge/.NET-Desktop%20Runtime%208%2B-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![UI](https://img.shields.io/badge/UI-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20English-7C8AFF)](#核心功能)
 [![Dependencies](https://img.shields.io/badge/Third--Party%20NuGet-0-34D399)](THIRD-PARTY-NOTICES.md)
 [![License](https://img.shields.io/badge/License-MIT-34D399)](LICENSE)
 
-[下载 Windows x64 安装版和便携版 (v1.0.0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0) · [详细使用说明](使用说明.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/lsaac335/windows-screen-time-open-source/issues)
+[下载 Windows x64 安装版和便携版 (v1.0.0)](https://github.com/lsaac335/PaneTime/releases/tag/v1.0.0) · [详细使用说明](使用说明.md) · [贡献指南](CONTRIBUTING.md) · [问题反馈](https://github.com/lsaac335/PaneTime/issues)
 
 </div>
 
@@ -120,6 +120,8 @@
 
 ## 快速开始与升级
 
+> 仓库已更名为 PaneTime。v1.0.0 的手动更新检查无法跟随旧地址跳转，请从[发行页](https://github.com/lsaac335/PaneTime/releases/latest)查看最新版本。记录和备份不受影响。
+
 ### 运行环境
 
 - **操作系统**：Windows 10（1809 及以上）或 Windows 11（64 位 / x64）
@@ -127,7 +129,7 @@
 
 ### 下载与首次运行
 
-1. 首次使用可下载 [MSI 安装包](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.msi)，安装后从开始菜单打开 PaneTime。卸载保留本地记录。已有便携版请退出后用 [ZIP 便携包](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.zip) 覆盖原目录，保留 data。切换到 MSI 前先导出完整备份，再在安装版恢复。以下步骤适用于便携版。
+1. 首次使用可下载 [MSI 安装包](https://github.com/lsaac335/PaneTime/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.msi)，安装后从开始菜单打开 PaneTime。卸载保留本地记录。已有便携版请退出后用 [ZIP 便携包](https://github.com/lsaac335/PaneTime/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.zip) 覆盖原目录，保留 data。切换到 MSI 前先导出完整备份，再在安装版恢复。以下步骤适用于便携版。
 2. 将压缩包完整解压至任意本地目录，**请保留同目录下的所有 DLL 与 JSON 运行配置文件**，不要只单独复制 `ScreenTime.exe`。
 3. 双击运行 `ScreenTime.exe`。程序默认自动开始记录并显示桌面小组件；双击小组件或点击右上角按钮即可打开完整面板。
 

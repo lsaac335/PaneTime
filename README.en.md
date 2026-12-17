@@ -2,20 +2,22 @@
 
 # PaneTime for Windows
 
-[路线图 / Roadmap](ROADMAP.md) · [Good first issues](https://github.com/lsaac335/windows-screen-time-open-source/labels/good%20first%20issue) · [Windows CI](https://github.com/lsaac335/windows-screen-time-open-source/actions/workflows/windows.yml)
+> After the repository rename, v1.0.0 cannot follow the update redirect. Check [Releases](https://github.com/lsaac335/PaneTime/releases/latest) manually. Recording and backups are unaffected.
+
+[路线图 / Roadmap](ROADMAP.md) · [Good first issues](https://github.com/lsaac335/PaneTime/labels/good%20first%20issue) · [Windows CI](https://github.com/lsaac335/PaneTime/actions/workflows/windows.yml)
 
 **A local-first, privacy-respecting, production-grade Windows screen time tracker**
 
 [简体中文](README.md) | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/lsaac335/windows-screen-time-open-source?label=Release&color=4F5CE0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/github/v/release/lsaac335/PaneTime?label=Release&color=4F5CE0)](https://github.com/lsaac335/PaneTime/releases/tag/v1.0.0)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/lsaac335/PaneTime/releases/tag/v1.0.0)
 [![Runtime](https://img.shields.io/badge/.NET-Desktop%20Runtime%208%2B-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![UI](https://img.shields.io/badge/UI-English%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-7C8AFF)](#core-features)
 [![Dependencies](https://img.shields.io/badge/Third--Party%20NuGet-0-34D399)](THIRD-PARTY-NOTICES.md)
 [![License](https://img.shields.io/badge/License-MIT-34D399)](LICENSE)
 
-[Download for Windows x64 (v1.0.0)](https://github.com/lsaac335/windows-screen-time-open-source/releases/tag/v1.0.0) · [English User Guide](docs/USER_GUIDE.en.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/lsaac335/windows-screen-time-open-source/issues)
+[Download for Windows x64 (v1.0.0)](https://github.com/lsaac335/PaneTime/releases/tag/v1.0.0) · [English User Guide](docs/USER_GUIDE.en.md) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/lsaac335/PaneTime/issues)
 
 </div>
 
@@ -122,7 +124,7 @@ Each metric measures a distinct dimension. **Do not add them together:**
 
 ### Download & Run
 
-1. Use the [per-user MSI](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.msi) and open PaneTime from Start. Uninstalling keeps your records. To upgrade a portable copy, exit and extract the [portable ZIP](https://github.com/lsaac335/windows-screen-time-open-source/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.zip) into the original folder, keeping data intact. Export a full backup before switching to MSI and restore it in the installed app. The next steps apply to the ZIP.
+1. Use the [per-user MSI](https://github.com/lsaac335/PaneTime/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.msi) and open PaneTime from Start. Uninstalling keeps your records. To upgrade a portable copy, exit and extract the [portable ZIP](https://github.com/lsaac335/PaneTime/releases/download/v1.0.0/PaneTime-v1.0.0-Windows-x64.zip) into the original folder, keeping data intact. Export a full backup before switching to MSI and restore it in the installed app. The next steps apply to the ZIP.
 2. Extract all files into a local folder, **keeping all DLLs and JSON runtime files alongside `ScreenTime.exe`**.
 3. Launch `ScreenTime.exe`. Open **Settings → Language** at any time to switch between **English** and **简体中文**.
 
